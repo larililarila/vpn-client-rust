@@ -247,7 +247,9 @@ private struct ServerRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(server.name.isEmpty ? server.host : server.name)
                         .font(.subheadline.bold()).foregroundStyle(.white).lineLimit(1)
-                    Text("\(server.country) • \(server.source)")
+                    Text(server.country.isEmpty
+                         ? "\(server.protocolType) • \(server.source)"
+                         : "\(server.country) • \(server.protocolType) • \(server.source)")
                         .font(.caption).foregroundStyle(.white.opacity(0.55))
                 }
                 Spacer()
