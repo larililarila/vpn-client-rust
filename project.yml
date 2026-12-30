@@ -32,5 +32,6 @@ targets:
         SWIFT_VERSION: "5.9"
         INFOPLIST_FILE: ios/PacketTunnelProvider/Info.plist
         CODE_SIGN_STYLE: Manual
-    dependencies:
-      - framework: ios/VPNClientApp/lib/libvpn_client.a
+    # NOTE: the appex does not link libvpn_client.a — PacketTunnelProvider
+    # only uses NetworkExtension (it never calls the Rust FFI). Linking it
+    # here fails with "ld: library 'vpn_client' not found" in CI.
