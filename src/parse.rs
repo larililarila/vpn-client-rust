@@ -14,9 +14,14 @@ pub fn parse_subscription_text(body: &str, source: &str) -> Vec<Server> {
     } else {
         trimmed.to_string()
     };
-    text.lines()
+    let mut out: Vec<Server> = text
+        .lines()
         .filter_map(|line| parse_uri(line.trim(), source))
-        .collect()
+        .collect();
+    // Providers often repeat the same node many times — show it once.
+    let mut seen = std::collections::HashSet::new();
+    out.retain(|s| seen.insert(s.config.clone()));
+    out
 }
 
 fn parse_uri(uri: &str, source: &str) -> Option<Server> {
