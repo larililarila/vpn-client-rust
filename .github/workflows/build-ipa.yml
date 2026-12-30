@@ -1,0 +1,57 @@
+name: Build IPA
+
+# Cloud build: macOS runner with Xcode -> unsigned .ipa artifact.
+# Push to GitHub (or run manually: Actions tab -> Build IPA -> Run workflow),
+# then download the "VPNClient-ipa" artifact from the finished run.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (iOS target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Build Rust core as static library
+        run: |
+          cargo build --release --target aarch64-apple-ios
+          mkdir -p ios/VPNClientApp/lib
+          cp target/aarch64-apple-ios/release/libvpn_client.a ios/VPNClientApp/lib/
+
+      - name: Install XcodeGen and generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild build \
+            -project VPNClient.xcodeproj \
+            -scheme VPNClient \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/VPNClient.app Payload/
+          zip -r VPNClient-unsigned.ipa Payload
+          ls -lh *.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VPNClient-ipa
+          path: VPNClient-unsigned.ipa
+          if-no-files-found: error
