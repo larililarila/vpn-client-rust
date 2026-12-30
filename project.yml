@@ -18,6 +18,8 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: ios/VPNClientApp/bridging-header.h
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_ENTITLEMENTS: ios/VPNClientApp/VPNClient.entitlements
+        LIBRARY_SEARCH_PATHS: "$(SRCROOT)/ios/VPNClientApp/lib"
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/ios/VPNClientApp/lib"
     dependencies:
       - target: PacketTunnelProvider
       - framework: ios/VPNClientApp/lib/libvpn_client.a
