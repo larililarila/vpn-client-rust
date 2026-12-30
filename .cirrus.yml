@@ -1,0 +1,42 @@
+task:
+  name: Build IPA
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-sonoma-xcode:latest
+
+  install_rust_script:
+    - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    - source "$HOME/.cargo/env"
+    - rustup target add aarch64-apple-ios
+
+  build_rust_script:
+    - source "$HOME/.cargo/env"
+    - cargo build --release --target aarch64-apple-ios
+    - mkdir -p ios/VPNClientApp/lib
+    - cp target/aarch64-apple-ios/release/libvpn_client.a ios/VPNClientApp/lib/
+
+  generate_project_script:
+    - brew install xcodegen
+    - xcodegen generate --spec project.yml
+
+  build_app_script:
+    - |
+      xcodebuild build \
+        -project VPNClient.xcodeproj \
+        -scheme VPNClient \
+        -configuration Release \
+        -sdk iphoneos \
+        -destination 'generic/platform=iOS' \
+        -derivedDataPath build \
+        CODE_SIGNING_ALLOWED=NO \
+        CODE_SIGNING_REQUIRED=NO \
+        CODE_SIGN_IDENTITY=""
+
+  package_script:
+    - mkdir -p Payload
+    - cp -r build/Build/Products/Release-iphoneos/VPNClient.app Payload/
+    - zip -r VPNClient-unsigned.ipa Payload
+    - ls -lh *.ipa
+
+  artifacts:
+    path: VPNClient-unsigned.ipa
+    type: file
