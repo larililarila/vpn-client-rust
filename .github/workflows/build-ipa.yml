@@ -12,6 +12,8 @@ jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -53,6 +55,16 @@ jobs:
           cp -r build/Build/Products/Release-iphoneos/VPNClient.app Payload/
           zip -r VPNClient-unsigned.ipa Payload
           ls -lh *.ipa
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            gh release upload v0.1.0 VPNClient-unsigned.ipa --clobber
+          else
+            gh release create v0.1.0 VPNClient-unsigned.ipa --title "Впничка v0.1.0 (unsigned IPA)" --notes "Unsigned IPA built by GitHub Actions from main. Install via Sideloadly/AltStore (re-signs with your Apple ID). System VPN requires a paid Apple Developer entitlement."
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
