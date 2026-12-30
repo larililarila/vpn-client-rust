@@ -1,0 +1,36 @@
+name: VPNClient
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  VPNClient:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/VPNClientApp
+      - path: ios/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.vpnclient
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_FILE: ios/VPNClientApp/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: ios/VPNClientApp/bridging-header.h
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_ENTITLEMENTS: ios/VPNClientApp/VPNClient.entitlements
+    dependencies:
+      - target: PacketTunnelProvider
+      - framework: ios/VPNClientApp/lib/libvpn_client.a
+  PacketTunnelProvider:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ios/PacketTunnelProvider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.vpnclient.PacketTunnel
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_FILE: ios/PacketTunnelProvider/Info.plist
+        CODE_SIGN_STYLE: Manual
+    dependencies:
+      - framework: ios/VPNClientApp/lib/libvpn_client.a

@@ -1,0 +1,6 @@
+target/
+build/
+*.ipa
+VPNClient.xcodeproj/
+ios/VPNClientApp/lib/
+*.zip
