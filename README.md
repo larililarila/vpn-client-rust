@@ -1,4 +1,4 @@
-# VPN-клиент для iPhone на Rust
+# Впничка (VPNichka) — VPN-клиент для iPhone на Rust
 
 Rust-ядро (загрузка/парсинг/пинг бесплатных серверов) + SwiftUI-интерфейс +
 `PacketTunnelProvider` под Network Extension. Иконка — `ios/Assets.xcassets/AppIcon.appiconset/icon-1024.png`
