@@ -1,0 +1,47 @@
+workflows:
+  build-ipa:
+    name: Build IPA (unsigned)
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install Rust
+        script: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup target add aarch64-apple-ios
+
+      - name: Build Rust core
+        script: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo build --release --target aarch64-apple-ios
+          mkdir -p ios/VPNClientApp/lib
+          cp target/aarch64-apple-ios/release/libvpn_client.a ios/VPNClientApp/lib/
+
+      - name: Install XcodeGen and generate project
+        script: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Build unsigned app
+        script: |
+          xcodebuild build \
+            -project VPNClient.xcodeproj \
+            -scheme VPNClient \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/VPNClient.app Payload/
+          zip -r VPNClient-unsigned.ipa Payload
+          ls -lh *.ipa
+
+    artifacts:
+      - VPNClient-unsigned.ipa
