@@ -25,6 +25,7 @@ jobs:
           cargo build --release --target aarch64-apple-ios
           mkdir -p ios/VPNClientApp/lib
           cp target/aarch64-apple-ios/release/libvpn_client.a ios/VPNClientApp/lib/
+          ls -lh ios/VPNClientApp/lib/
 
       - name: Install XcodeGen and generate project
         run: |
@@ -42,7 +43,9 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            FRAMEWORK_SEARCH_PATHS="$PWD/ios/VPNClientApp/lib" \
+            LIBRARY_SEARCH_PATHS="$PWD/ios/VPNClientApp/lib"
 
       - name: Package unsigned .ipa
         run: |
